@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Commons · public-domain footage · Michael Perry</title>
+<meta name="description" content="Films you can use freely in the US: made before 1931, copyright lapsed, or made by the US government. Each with twenty-four frames and the reason it is public domain.">
+<style>
+:root{color-scheme:dark;--bg:#111214;--ink:#ecebe7;--mute:#a3a5ab;--line:#2b2d32;--acc:#86a0ff;--field:#1b1c20}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 10px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0}
+header p{color:var(--mute);margin:8px 0 0;max-width:68ch}
+.bar{padding:6px 0 10px;border-bottom:1px solid var(--line)}
+.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}
+.film a.sheet{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+input[type=search]{flex:1 1 240px}
+textarea{width:100%;min-height:64px}
+label,.mute{font-size:14px;color:var(--mute)}
+fieldset{border:0;margin:8px 0 0;padding:0}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chip{font:600 14px/1 system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.film{padding:20px 0;border-top:1px solid var(--line)}
+.film img{display:block;width:100%;height:auto;aspect-ratio:1280/360;background:#000}
+.film.kept img{outline:3px solid var(--acc);outline-offset:3px}
+.film h2{font-size:17px;font-weight:600;margin:10px 0 0}
+.film.text h2{margin-top:0}
+.keep{font:600 15px/1 system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;margin-top:10px}
+.film.kept .keep{background:var(--acc);border-color:var(--acc);color:#0d1020}
+#more{display:block;margin:24px auto 56px}
+.err{color:#ff9a8f}
+#mine[hidden]{display:none}
+footer{color:var(--mute);font-size:14px;padding:0 0 40px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Reel Commons</h1>
+  <p>A browser for public-domain footage: films you can use freely in the US, each shown as 24 frames from start to finish, with the reason it is public domain: made before 1931, a copyright that lapsed, or made by the US government. I cut these up for the videos on my channel, The File Format.</p>
+  <div id="mine" hidden>
+    <div class="row" style="margin-top:14px">
+      <label for="proj">Project</label><select id="proj"></select>
+      <label for="newproj">New</label><input id="newproj" placeholder="e.g. album02" style="flex:0 1 160px">
+    </div>
+    <label for="notes" style="display:block;margin-top:10px">Notes</label>
+    <textarea id="notes"></textarea>
+  </div>
+</header>
+<div class="search"><div class="wrap row"><input type="search" id="q" placeholder="Search titles, places, subjects" aria-label="Search titles, places and subjects"><span class="mute" id="count" aria-live="polite"></span></div></div>
+<div class="bar"><div class="wrap">
+  <fieldset class="row" id="decades"><legend>Decade</legend></fieldset>
+  <fieldset class="row" id="whys"><legend>Why it is public domain</legend></fieldset>
+  <div class="row" style="margin-top:8px"><button class="chip" id="keptOnly" aria-pressed="false" hidden>Kept</button><span class="mute" id="status" aria-live="polite"></span></div>
+</div></div>
+<main class="wrap" id="list"></main>
+<div class="wrap"><button class="keep" id="more" hidden>Show more</button></div>
+<footer class="wrap">Frames and dates come from archive.org and Wikidata; check a film's page before relying on it. Uploads sometimes add modern title cards, logos or music that are not public domain.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const group=w=>/95 years/.test(w)?'Before 1931':/government/i.test(w)?'US government':'Lapsed copyright';
+const decade=y=>y?Math.floor(y/10)*10+'s':'Undated';
+let films=[],gov=null,shown=30,kept=[],project='album01',key=localStorage.getItem('footageKey')||'',saving=false,again=false,t;
+const F={q:'',dec:new Set(),why:new Set(),kept:false};
+const m=location.hash.match(/key=([\w-]+)/);
+if(m){key=m[1];localStorage.setItem('footageKey',key);history.replaceState(null,'',location.pathname+location.search)}
+function chips(el,vals,set){el.insertAdjacentHTML('beforeend',vals.map(v=>`<button class="chip" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join(''));
+ el.addEventListener('click',async e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);
+  b.setAttribute('aria-pressed',String(set.has(v)));if(v==='US government'&&!gov)await loadGov();shown=30;render()})}
+async function loadGov(){$('status').textContent='Loading government films…';gov=await (await fetch('gov.json')).json();$('status').textContent=''}
+function all(){return gov&&(F.why.has('US government')||F.q)?films.concat(gov):films}
+function match(f){if(F.kept&&!kept.includes(f.i))return false;if(F.dec.size&&!F.dec.has(decade(f.y)))return false;if(F.why.size&&!F.why.has(group(f.w)))return false;
+ if(F.q){const h=(f.t+' '+(f.c||'')+' '+(f.g||[]).join(' ')).toLowerCase();return F.q.split(/\s+/).every(w=>h.includes(w))}return true}
+function card(f){const k=kept.includes(f.i),url='https://archive.org/details/'+encodeURIComponent(f.i);
+ return `<article class="film${k?' kept':''}${f.n?'':' text'}">${f.n?`<a class="sheet" href="s/${f.n}.webp" aria-label="Open the frames from ${esc(f.t)} full size"><img src="s/${f.n}.webp" alt="${f.f||24} frames from ${esc(f.t)}" loading="lazy" decoding="async" width="1280" height="360"></a>`:''}
+ <h2>${esc(f.t)}</h2><div class="mute">${esc(f.y||'Undated')}${f.c?' · '+esc(f.c):''}${f.s?' · '+Math.max(1,Math.round(f.s/60))+' min':''} · ${esc(f.w)} · <a href="${url}">archive.org</a></div>
+ ${key?`<button class="keep" data-id="${esc(f.i)}" aria-pressed="${k}">${k?'Kept':'Keep'}</button>`:''}</article>`}
+function render(){const list=all().filter(match);$('count').textContent=list.length.toLocaleString()+' films';
+ $('list').innerHTML=list.slice(0,shown).map(card).join('')||'<p class="mute">No films match.</p>';$('more').hidden=list.length<=shown}
+$('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();shown=30;clearTimeout(t);t=setTimeout(async()=>{if(F.q&&!gov)await loadGov();render()},200)});
+$('more').addEventListener('click',()=>{shown+=30;render()});
+$('keptOnly').addEventListener('click',e=>{F.kept=!F.kept;e.target.setAttribute('aria-pressed',String(F.kept));if(F.kept&&!gov)loadGov().then(render);else render()});
+async function save(){if(saving){again=true;return}saving=true;$('status').textContent='Saving…';$('status').classList.remove('err');
+ try{const r=await fetch('picks.php?p='+project,{method:'POST',headers:{'X-Key':key,'Content-Type':'application/json'},body:JSON.stringify({choice:kept,notes:$('notes').value})});
+  if(!r.ok)throw new Error(r.status===403?'Wrong key: not saved.':'Not saved.');$('status').textContent=`Saved: ${kept.length} kept for ${project}.`}
+ catch(e){$('status').textContent=e.message.startsWith('Wrong')?e.message:'Not saved. Check the connection and try again.';$('status').classList.add('err')}
+ saving=false;if(again){again=false;save()}}
+$('list').addEventListener('click',e=>{const b=e.target.closest('.keep');if(!b)return;const id=b.dataset.id;
+ kept=kept.includes(id)?kept.filter(x=>x!==id):[...kept,id];const on=kept.includes(id);b.closest('.film').classList.toggle('kept',on);
+ b.textContent=on?'Kept':'Keep';b.setAttribute('aria-pressed',String(on));save()});
+$('notes').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(save,800)});
+async function openProject(p){project=p;const d=await (await fetch('picks.php?p='+p,{cache:'no-store'})).json();kept=d.choice||[];$('notes').value=d.notes||'';
+ $('status').textContent=`${kept.length} kept for ${p}.`;render()}
+async function projects(sel){const d=await (await fetch('picks.php',{cache:'no-store'})).json();const ps=[...new Set(['album01',...(d.projects||[]),sel])].sort();
+ $('proj').innerHTML=ps.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('')}
+$('proj').addEventListener('change',e=>openProject(e.target.value));
+$('newproj').addEventListener('change',async e=>{const v=e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,40);if(!v)return;e.target.value='';await projects(v);openProject(v)});
+(async()=>{films=await (await fetch('films.json')).json();
+ chips($('decades'),[...new Set(films.map(f=>decade(f.y)))].sort(),F.dec);
+ chips($('whys'),['Before 1931','Lapsed copyright','US government'],F.why);
+ if(key){$('mine').hidden=false;$('keptOnly').hidden=false;try{await projects('album01');await openProject('album01')}catch(e){$('status').textContent='Could not load picks.';render()}}
+ else render()})();
+}
+</script>
+</body>
+</html>
