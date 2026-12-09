@@ -4,110 +4,308 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reel Commons · public-domain footage · Michael Perry</title>
-<meta name="description" content="Films you can use freely in the US: made before 1931, copyright lapsed, or made by the US government. Each with twenty-four frames and the reason it is public domain.">
+<meta name="description" content="Browse films you can use freely in the US: made before 1931, copyright lapsed, or made by the US government. Frames from each film and the reason it is public domain.">
 <style>
-:root{color-scheme:dark;--bg:#111214;--ink:#ecebe7;--mute:#a3a5ab;--line:#2b2d32;--acc:#86a0ff;--field:#1b1c20}
+:root{color-scheme:dark;--bg:#0f0f10;--panel:#161618;--ink:#ecebe7;--mute:#a2a3a8;--faint:#7c7d82;--line:#29292d;--mark:#e3c04a;--field:#1c1c1f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--ink)}
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header{padding:28px 0 10px}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0}
-header p{color:var(--mute);margin:8px 0 0;max-width:68ch}
-.bar{padding:6px 0 10px;border-bottom:1px solid var(--line)}
-.search{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0}
-.film a.sheet{display:block}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
-input[type=search]{flex:1 1 240px}
-textarea{width:100%;min-height:64px}
-label,.mute{font-size:14px;color:var(--mute)}
-fieldset{border:0;margin:8px 0 0;padding:0}
-legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.chip{font:600 14px/1 system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
-.chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.film{padding:20px 0;border-top:1px solid var(--line)}
-.film img{display:block;width:100%;height:auto;aspect-ratio:1280/360;background:#000}
-.film.kept img{outline:3px solid var(--acc);outline-offset:3px}
-.film h2{font-size:17px;font-weight:600;margin:10px 0 0}
-.film.text h2{margin-top:0}
-.keep{font:600 15px/1 system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;margin-top:10px}
-.film.kept .keep{background:var(--acc);border-color:var(--acc);color:#0d1020}
-#more{display:block;margin:24px auto 56px}
-.err{color:#ff9a8f}
-#mine[hidden]{display:none}
-footer{color:var(--mute);font-size:14px;padding:0 0 40px}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* top bar: name, search, sort, view; stays put while scrolling */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1500px;margin:0 auto}
+.brand{font-weight:700;font-size:17px;white-space:nowrap;text-decoration:none}
+#q{flex:1 1 auto;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-height:40px}
+select,.field{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 9px;min-height:40px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:none;border:0;padding:0 12px;min-height:38px;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--field);color:var(--ink)}
+.btn{background:none;border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer;color:var(--ink)}
+#openFilters{display:none}
+
+/* layout: filter column + results */
+.page{display:grid;grid-template-columns:250px 1fr;gap:28px;max-width:1500px;margin:0 auto;padding:0 16px}
+aside{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 62px);overflow:auto;padding:16px 4px 40px 0}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;min-height:28px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint)}
+details[open] summary::after{content:"–"}
+.opt{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;color:var(--mute);min-height:32px}
+.opt input{accent-color:var(--mark);width:17px;height:17px;margin:0}
+.opt span{flex:1}
+.opt b{font-weight:400;color:var(--faint);font-variant-numeric:tabular-nums}
+.opt.on{color:var(--ink)}
+.opt.zero{opacity:.5}
+.more{background:none;border:0;color:var(--mute);padding:6px 0;cursor:pointer;text-decoration:underline}
+.about{color:var(--faint);font-size:13px;margin-top:14px}
+
+/* results header */
+main{padding:16px 0 60px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+#count{font-size:20px;font-weight:600;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:3px 10px;min-height:32px;cursor:pointer;color:var(--ink)}
+.chip::after{content:" ×";color:var(--faint)}
+#clear{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:3px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0;color:var(--mute)}
+#status{color:var(--mute);font-size:14px}
+#status.err{color:#ff9a8f}
+
+/* frames view: one film per row */
+.list{margin-top:14px}
+.film{padding:16px 0;border-top:1px solid var(--line)}
+.frames{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:#000;cursor:zoom-in}
+.frames .f{aspect-ratio:4/3;background:#050505 no-repeat;background-size:800% 300%}
+.frames img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#050505}
+.film.kept .frames{outline:3px solid var(--mark);outline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:8px}
+.meta h2{font-size:16px;font-weight:600;margin:0}
+.meta h2 button{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.meta h2 button:hover{text-decoration:underline}
+.sub{color:var(--mute);font-size:14px}
+.keep{background:none;border:1px solid var(--line);border-radius:6px;min-height:36px;padding:0 14px;cursor:pointer;margin-left:auto;color:var(--ink)}
+.keep[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:#141414}
+.none{color:var(--faint);font-size:14px;padding:18px;background:#050505;text-align:center;grid-column:1/-1}
+
+/* grid view: one frame per film */
+.list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px 14px}
+.grid .film{border:0;padding:0}
+.grid .frames{grid-template-columns:1fr}
+.grid .meta{display:block;margin-top:6px}
+.grid .meta h2{font-size:14px}
+.grid .sub{font-size:13px;display:block}
+.grid .keep{margin:6px 0 0;min-height:32px}
+
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:26px 0 0;flex-wrap:wrap}
+.pager .btn{min-width:42px}
+.pager .btn[aria-current=page]{border-color:var(--ink);font-weight:600}
+.pager .btn:disabled{opacity:.4;cursor:default}
+
+/* film detail */
+dialog.dlg{width:min(1200px,96vw);max-height:94vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.dlg header{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dlg h2{font-size:18px;margin:0;flex:1}
+.dlg .body{padding:14px 16px 18px}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#000}
+.big .f{aspect-ratio:4/3;background:#050505 no-repeat;background-size:800% 300%}
+.big img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#050505}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:14px 0 0}
+.facts dt{color:var(--faint)}
+.facts dd{margin:0}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.dlg .row a{display:inline-flex;align-items:center;text-decoration:none}
+.dlg .keep{margin-left:0;min-height:40px}
+
+/* filter sheet on narrow screens */
+dialog.sheet{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;border:0;padding:0;background:var(--bg);color:var(--ink)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sheet .body{padding:0 16px 90px;overflow:auto;height:calc(100vh - 64px)}
+
+@media (max-width:900px){
+  .page{grid-template-columns:1fr}
+  aside{display:none}
+  #openFilters{display:inline-block}
+  .brand{display:none}
+  .top .in{flex-wrap:wrap}
+  #q{flex-basis:100%}
+  .frames{grid-template-columns:repeat(4,1fr)}
+  .list:not(.grid) .frames>*:nth-child(n+9){display:none}
+  .big{grid-template-columns:repeat(2,1fr)}
+  .list.grid{grid-template-columns:repeat(2,1fr);gap:14px 10px}
+  .about.mobile{display:block}
+}
+.about.mobile{display:none;margin-top:30px}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <h1>Reel Commons</h1>
-  <p>A browser for public-domain footage: films you can use freely in the US, each shown as 24 frames from start to finish, with the reason it is public domain: made before 1931, a copyright that lapsed, or made by the US government. I cut these up for the videos on my channel, The File Format.</p>
-  <div id="mine" hidden>
-    <div class="row" style="margin-top:14px">
-      <label for="proj">Project</label><select id="proj"></select>
-      <label for="newproj">New</label><input id="newproj" placeholder="e.g. album02" style="flex:0 1 160px">
-    </div>
-    <label for="notes" style="display:block;margin-top:10px">Notes</label>
-    <textarea id="notes"></textarea>
-  </div>
-</header>
-<div class="search"><div class="wrap row"><input type="search" id="q" placeholder="Search titles, places, subjects" aria-label="Search titles, places and subjects"><span class="mute" id="count" aria-live="polite"></span></div></div>
-<div class="bar"><div class="wrap">
-  <fieldset class="row" id="decades"><legend>Decade</legend></fieldset>
-  <fieldset class="row" id="whys"><legend>Why it is public domain</legend></fieldset>
-  <div class="row" style="margin-top:8px"><button class="chip" id="keptOnly" aria-pressed="false" hidden>Kept</button><span class="mute" id="status" aria-live="polite"></span></div>
+<div class="top"><div class="in">
+  <a class="brand" href="./">Reel Commons</a>
+  <label class="sr" for="q">Search</label>
+  <input type="search" id="q" placeholder="Search titles, places, subjects" autocomplete="off">
+  <button class="btn" id="openFilters" aria-haspopup="dialog">Filters</button>
+  <label class="sr" for="sort">Sort</label>
+  <select id="sort">
+    <option value="old">Oldest first</option><option value="new">Newest first</option><option value="az">Title A–Z</option>
+    <option value="short">Shortest</option><option value="long">Longest</option><option value="shuffle">Shuffle</option>
+  </select>
+  <div class="seg" role="group" aria-label="View"><button data-view="frames" aria-pressed="true">Frames</button><button data-view="grid" aria-pressed="false">Grid</button></div>
 </div></div>
-<main class="wrap" id="list"></main>
-<div class="wrap"><button class="keep" id="more" hidden>Show more</button></div>
-<footer class="wrap">Frames and dates come from archive.org and Wikidata; check a film's page before relying on it. Uploads sometimes add modern title cards, logos or music that are not public domain.</footer>
+
+<div class="page">
+  <aside aria-label="Filters"><div id="facets"></div><p class="about" id="about"></p></aside>
+  <main>
+    <div class="head"><h1 id="count" aria-live="polite">Loading…</h1><div class="chips" id="chips"></div></div>
+    <div class="picks" id="picks" hidden>
+      <label for="proj">Picks for</label><select id="proj"></select>
+      <label class="sr" for="newproj">New project</label><input class="field" id="newproj" placeholder="new project" style="width:130px">
+      <label class="sr" for="notes">Notes</label><input class="field" id="notes" placeholder="notes" style="flex:1 1 220px">
+      <span id="status" aria-live="polite"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <nav class="pager" id="pager" aria-label="Pages"></nav>
+    <p class="about mobile" id="about2"></p>
+  </main>
+</div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlgTitle">
+  <header><h2 id="dlgTitle"></h2><button class="btn" id="prev" aria-label="Previous film">←</button><button class="btn" id="next" aria-label="Next film">→</button><button class="btn" id="close">Close</button></header>
+  <div class="body" id="dlgBody"></div>
+</dialog>
+<dialog class="sheet" id="sheet" aria-label="Filters">
+  <header><strong>Filters</strong><button class="btn" id="sheetDone">Show results</button></header>
+  <div class="body" id="sheetFacets"></div>
+</dialog>
+
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const group=w=>/95 years/.test(w)?'Before 1931':/government/i.test(w)?'US government':'Lapsed copyright';
-const decade=y=>y?Math.floor(y/10)*10+'s':'Undated';
-let films=[],gov=null,shown=30,kept=[],project='album01',key=localStorage.getItem('footageKey')||'',saving=false,again=false,t;
-const F={q:'',dec:new Set(),why:new Set(),kept:false};
-const m=location.hash.match(/key=([\w-]+)/);
-if(m){key=m[1];localStorage.setItem('footageKey',key);history.replaceState(null,'',location.pathname+location.search)}
-function chips(el,vals,set){el.insertAdjacentHTML('beforeend',vals.map(v=>`<button class="chip" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join(''));
- el.addEventListener('click',async e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;set.has(v)?set.delete(v):set.add(v);
-  b.setAttribute('aria-pressed',String(set.has(v)));if(v==='US government'&&!gov)await loadGov();shown=30;render()})}
-async function loadGov(){$('status').textContent='Loading government films…';gov=await (await fetch('gov.json')).json();$('status').textContent=''}
-function all(){return gov&&(F.why.has('US government')||F.q)?films.concat(gov):films}
-function match(f){if(F.kept&&!kept.includes(f.i))return false;if(F.dec.size&&!F.dec.has(decade(f.y)))return false;if(F.why.size&&!F.why.has(group(f.w)))return false;
- if(F.q){const h=(f.t+' '+(f.c||'')+' '+(f.g||[]).join(' ')).toLowerCase();return F.q.split(/\s+/).every(w=>h.includes(w))}return true}
-function card(f){const k=kept.includes(f.i),url='https://archive.org/details/'+encodeURIComponent(f.i);
- return `<article class="film${k?' kept':''}${f.n?'':' text'}">${f.n?`<a class="sheet" href="s/${f.n}.webp" aria-label="Open the frames from ${esc(f.t)} full size"><img src="s/${f.n}.webp" alt="${f.f||24} frames from ${esc(f.t)}" loading="lazy" decoding="async" width="1280" height="360"></a>`:''}
- <h2>${esc(f.t)}</h2><div class="mute">${esc(f.y||'Undated')}${f.c?' · '+esc(f.c):''}${f.s?' · '+Math.max(1,Math.round(f.s/60))+' min':''} · ${esc(f.w)} · <a href="${url}">archive.org</a></div>
- ${key?`<button class="keep" data-id="${esc(f.i)}" aria-pressed="${k}">${k?'Kept':'Keep'}</button>`:''}</article>`}
-function render(){const list=all().filter(match);$('count').textContent=list.length.toLocaleString()+' films';
- $('list').innerHTML=list.slice(0,shown).map(card).join('')||'<p class="mute">No films match.</p>';$('more').hidden=list.length<=shown}
-$('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();shown=30;clearTimeout(t);t=setTimeout(async()=>{if(F.q&&!gov)await loadGov();render()},200)});
-$('more').addEventListener('click',()=>{shown+=30;render()});
-$('keptOnly').addEventListener('click',e=>{F.kept=!F.kept;e.target.setAttribute('aria-pressed',String(F.kept));if(F.kept&&!gov)loadGov().then(render);else render()});
-async function save(){if(saving){again=true;return}saving=true;$('status').textContent='Saving…';$('status').classList.remove('err');
+const ABOUT='Films you can use freely in the US, each with the reason: made before 1931, a copyright that lapsed, or made by the US government. Frames and dates come from archive.org and Wikidata. Uploads sometimes add modern title cards, logos or music that are not public domain. By <a href="https://michaelperry.org/">Michael Perry</a> · <a href="https://github.com/MichaelAPerry/reel-commons">source</a>';
+$('about').innerHTML=ABOUT;$('about2').innerHTML=ABOUT;
+const PER=24;
+const SRC={b:'Made before 1931',l:'Copyright lapsed',g:'US government'};
+const LEN=[['u1','Under 1 min',0,60],['1-5','1–5 min',60,300],['5-20','5–20 min',300,1200],['20','Over 20 min',1200,1e9]];
+const FACETS=[
+  {k:'src',title:'Why it is free',get:f=>[f.r],label:v=>SRC[v],open:true,order:['b','l','g']},
+  {k:'dec',title:'Decade',get:f=>[f.y?Math.floor(f.y/10)*10+'s':'Undated'],open:true,sort:'key'},
+  {k:'gen',title:'Genre',get:f=>f.g||[],top:10},
+  {k:'agency',title:'Government agency',get:f=>f.a?[f.a]:[],top:10},
+  {k:'country',title:'Country',get:f=>f.c?[f.c]:[],top:8},
+  {k:'len',title:'Length',get:f=>f.s?[LEN.find(l=>f.s>=l[2]&&f.s<l[3])[0]]:[],label:v=>LEN.find(l=>l[0]===v)[1],order:LEN.map(l=>l[0])},
+];
+let opened={},all=[],res=[],page=1,view='frames',sort='old',seed=1,q='',sel={},expanded={},kept=[],project='album01',key=localStorage.getItem('footageKey')||'',saving=false,again=false,timer,ntimer;
+const km=location.hash.match(/key=([\w-]+)/);
+if(km){key=km[1];localStorage.setItem('footageKey',key);history.replaceState(null,'',location.pathname+location.search)}
+if(key)FACETS.push({k:'kept',title:'Picks',get:f=>kept.includes(f.i)?['Kept']:[],open:true});
+FACETS.forEach(F=>sel[F.k]=new Set());
+
+/* state lives in the address, so Back and shared links work */
+function toURL(push){const p=new URLSearchParams();if(q)p.set('q',q);if(sort!=='old')p.set('sort',sort);if(view!=='frames')p.set('view',view);if(page>1)p.set('page',page);
+ for(const k in sel)if(sel[k].size)p.set(k,[...sel[k]].join('|'));if(sort==='shuffle')p.set('seed',seed);
+ const u=location.pathname+(p.toString()?'?'+p:'');push?history.pushState(null,'',u):history.replaceState(null,'',u)}
+function fromURL(){const p=new URLSearchParams(location.search);q=(p.get('q')||'').toLowerCase();sort=p.get('sort')||'old';view=p.get('view')==='grid'?'grid':'frames';page=Math.max(1,+p.get('page')||1);seed=+p.get('seed')||seed;
+ for(const k in sel)sel[k]=new Set((p.get(k)||'').split('|').filter(Boolean));$('q').value=q;$('sort').value=sort;
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))}
+
+/* filtering, counting, sorting */
+function hay(f){return f._h||(f._h=(f.t+' '+(f.c||'')+' '+(f.a||'')+' '+(f.g||[]).join(' ')+' '+(f.y||'')).toLowerCase())}
+function pass(f,skip){if(q&&!q.split(/\s+/).every(w=>hay(f).includes(w)))return false;
+ for(const F of FACETS){if(F.k===skip)continue;const s=sel[F.k];if(s.size&&!F.get(f).some(v=>s.has(v)))return false}return true}
+function rnd(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function compute(){res=all.filter(f=>pass(f));
+ const by={old:(a,b)=>(a.y||9999)-(b.y||9999)||a.t.localeCompare(b.t),new:(a,b)=>(b.y||0)-(a.y||0)||a.t.localeCompare(b.t),
+  az:(a,b)=>a.t.localeCompare(b.t),short:(a,b)=>(a.s||1e9)-(b.s||1e9),long:(a,b)=>(b.s||0)-(a.s||0)};
+ if(sort==='shuffle'){const r=rnd(seed);res=res.map(f=>[r(),f]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}else res.sort(by[sort]||by.old)}
+function facetHTML(){return FACETS.map(F=>{const counts=new Map();
+  for(const f of all)if(pass(f,F.k))for(const v of F.get(f))counts.set(v,(counts.get(v)||0)+1);
+  for(const v of sel[F.k])if(!counts.has(v))counts.set(v,0);
+  let vals=[...counts.keys()];
+  if(F.order)vals=F.order.filter(v=>counts.has(v));else if(F.sort==='key')vals.sort((a,b)=>a==='Undated'?1:b==='Undated'?-1:a.localeCompare(b));else vals.sort((a,b)=>counts.get(b)-counts.get(a)||a.localeCompare(b));
+  if(!vals.length)return'';const lim=F.top&&!expanded[F.k]?F.top:vals.length,shown=vals.filter((v,i)=>i<lim||sel[F.k].has(v));
+  const isOpen=opened[F.k]??(F.open||sel[F.k].size>0||(F.k==='agency'&&sel.src.has('g'))||(F.k==='gen'&&(sel.src.has('b')||sel.src.has('l'))));
+  return `<details data-k="${F.k}" ${isOpen?'open':''}><summary>${esc(F.title)}</summary>${shown.map(v=>{const on=sel[F.k].has(v),n=counts.get(v);
+   return `<label class="opt${on?' on':''}${n?'':' zero'}"><input type="checkbox" data-k="${F.k}" value="${esc(v)}"${on?' checked':''}><span>${esc(F.label?F.label(v):v)}</span><b>${n.toLocaleString()}</b></label>`}).join('')}
+   ${vals.length>lim?`<button class="more" data-more="${F.k}">Show ${vals.length-lim} more</button>`:''}</details>`}).join('')}
+function lab(F,v){return F.label?F.label(v):v}
+function chipsHTML(){const out=[];for(const F of FACETS)for(const v of sel[F.k])out.push(`<button class="chip" data-k="${F.k}" data-v="${esc(v)}" aria-label="Remove filter ${esc(lab(F,v))}">${esc(lab(F,v))}</button>`);
+ if(q)out.push(`<button class="chip" data-q="1" aria-label="Clear search">“${esc(q)}”</button>`);
+ if(out.length>1)out.push('<button id="clear">Clear all</button>');return out.join('')}
+
+/* frames: hosted sheets are sliced with CSS; government films load theirs from archive.org */
+function sheetCells(f,n){const out=[];const step=24/n;for(let j=0;j<n;j++){const i=Math.floor(j*step),c=i%8,r=Math.floor(i/8);
+ out.push(`<div class="f" style="background-image:url(s/${f.n}.webp);background-position:${c*100/7}% ${r*50}%"></div>`)}return out.join('')}
+const iaCache=new Map();
+function iaThumbs(id){if(!iaCache.has(id))iaCache.set(id,fetch('https://archive.org/metadata/'+encodeURIComponent(id)+'/files')
+ .then(r=>r.json()).then(d=>(d.result||[]).map(x=>x.name).filter(n=>/\.thumbs\/[^/]+\.jpg$/i.test(n)).sort()).catch(()=>[]));return iaCache.get(id)}
+function pickEven(a,n){return a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.round(i*(a.length-1)/(n-1))])}
+function iaImgs(id,names){return names.map(n=>`<img src="https://archive.org/download/${encodeURIComponent(id)}/${n.split('/').map(encodeURIComponent).join('/')}" alt="" loading="lazy" decoding="async">`).join('')}
+const NOFRAMES='<div class="none">archive.org has no frames for this film. Watch it there instead.</div>';
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);fillIA(e.target)}},{rootMargin:'600px 0px'});
+async function fillIA(el){const id=el.dataset.ia,names=await iaThumbs(id);
+ el.innerHTML=!names.length?NOFRAMES:view==='grid'?iaImgs(id,[names[Math.floor(names.length*0.4)]]):iaImgs(id,pickEven(names,8))}
+
+/* results */
+function sub(f){return [f.y||'Undated',f.c||f.a,f.s?Math.max(1,Math.round(f.s/60))+' min':'',SRC[f.r]].filter(Boolean).map(esc).join(' · ')}
+function keepBtn(f){const k=kept.includes(f.i);return key?`<button class="keep" data-id="${esc(f.i)}" aria-pressed="${k}">${k?'Kept':'Keep'}</button>`:''}
+function midCell(f){const i=9,c=i%8,r=Math.floor(i/8);return `<div class="f" style="background-image:url(s/${f.n}.webp);background-position:${c*100/7}% ${r*50}%"></div>`}
+function card(f,idx){const g=view==='grid',blank='<div class="f"></div>'.repeat(g?1:8);
+ return `<article class="film${kept.includes(f.i)?' kept':''}"><div class="frames" data-idx="${idx}" ${f.n?'':`data-ia="${esc(f.i)}"`} aria-hidden="true">${f.n?(g?midCell(f):sheetCells(f,8)):blank}</div>
+ <div class="meta"><h2><button data-idx="${idx}">${esc(f.t)}</button></h2><span class="sub">${sub(f)}</span>${keepBtn(f)}</div></article>`}
+function render(scroll){compute();const pages=Math.max(1,Math.ceil(res.length/PER));page=Math.min(page,pages);
+ $('count').textContent=res.length.toLocaleString()+(res.length===1?' film':' films');
+ $('chips').innerHTML=chipsHTML();const fh=facetHTML();$('facets').innerHTML=fh;if($('sheet').open)$('sheetFacets').innerHTML=fh;
+ $('sheetDone').textContent='Show '+res.length.toLocaleString()+(res.length===1?' film':' films');
+ const list=$('list');list.className='list'+(view==='grid'?' grid':'');
+ list.innerHTML=res.slice((page-1)*PER,page*PER).map((f,i)=>card(f,(page-1)*PER+i)).join('')||'<p class="sub">No films match. Remove a filter or try another word.</p>';
+ list.querySelectorAll('[data-ia]').forEach(el=>io.observe(el));
+ const b=(p,label,extra='')=>`<button class="btn" data-page="${p}" ${extra}>${label}</button>`;let h='';
+ if(pages>1){h+=b(page-1,'Previous',page===1?'disabled':'');const set=new Set([1,pages,page-1,page,page+1].filter(p=>p>=1&&p<=pages));let last=0;
+  for(const p of [...set].sort((a,b)=>a-b)){if(p-last>1)h+='<span class="sub">…</span>';h+=b(p,p,p===page?'aria-current="page"':'');last=p}h+=b(page+1,'Next',page===pages?'disabled':'')}
+ $('pager').innerHTML=h;if(scroll)window.scrollTo({top:0})}
+function changed(how){if(how!=='page')page=1;toURL(how==='page');render(how==='page')}
+
+/* film detail */
+let cur=-1;
+async function openFilm(i){if(i<0||i>=res.length)return;cur=i;const f=res[i];
+ $('dlgTitle').textContent=f.t;$('prev').disabled=i===0;$('next').disabled=i===res.length-1;
+ const url='https://archive.org/details/'+encodeURIComponent(f.i);
+ $('dlgBody').innerHTML=`<div class="big" id="big">${f.n?sheetCells(f,24):'<div class="none">Loading frames…</div>'}</div>
+  <dl class="facts"><dt>Year</dt><dd>${esc(f.y||'Undated')}</dd>${f.c?`<dt>Country</dt><dd>${esc(f.c)}</dd>`:''}${f.a?`<dt>Agency</dt><dd>${esc(f.a)}</dd>`:''}
+  ${f.g?`<dt>Genre</dt><dd>${esc(f.g.join(', '))}</dd>`:''}${f.s?`<dt>Length</dt><dd>${Math.max(1,Math.round(f.s/60))} min</dd>`:''}<dt>Why it is free</dt><dd>${esc(f.w)}</dd></dl>
+  <div class="row"><a class="btn" href="${url}" target="_blank" rel="noopener">Watch on archive.org</a>${keepBtn(f)}</div>`;
+ if(!$('dlg').open)$('dlg').showModal();
+ if(!f.n){const names=await iaThumbs(f.i);if(cur!==i)return;const big=$('big');
+  if(!names.length){big.innerHTML=NOFRAMES;return}
+  big.innerHTML='<div class="none" id="ld">Loading frames…</div>'+iaImgs(f.i,pickEven(names,24));let left=big.querySelectorAll('img').length;
+  big.querySelectorAll('img').forEach(im=>{im.loading='eager';const done=()=>{if(--left<=Math.max(0,big.querySelectorAll('img').length-4))document.getElementById('ld')?.remove()};im.complete?done():(im.onload=im.onerror=done)})}}
+$('prev').onclick=()=>openFilm(cur-1);$('next').onclick=()=>openFilm(cur+1);$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')openFilm(cur-1);if(e.key==='ArrowRight')openFilm(cur+1)});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+/* events */
+$('q').addEventListener('input',e=>{clearTimeout(timer);timer=setTimeout(()=>{q=e.target.value.trim().toLowerCase();changed()},200)});
+$('sort').addEventListener('change',e=>{sort=e.target.value;if(sort==='shuffle')seed=1+Math.floor(Math.random()*2147483646);changed()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.view;
+ document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));toURL();render()});
+function facetEvents(root){root.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details[data-k]'))opened[d.dataset.k]=d.open},true);
+ root.addEventListener('change',e=>{const c=e.target.closest('input[data-k]');if(!c)return;const s=sel[c.dataset.k];c.checked?s.add(c.value):s.delete(c.value);changed()});
+ root.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m){expanded[m.dataset.more]=true;render()}})}
+facetEvents($('facets'));facetEvents($('sheetFacets'));
+$('chips').addEventListener('click',e=>{if(e.target.id==='clear'){for(const k in sel)sel[k].clear();q='';$('q').value='';changed();return}
+ const c=e.target.closest('.chip');if(!c)return;if(c.dataset.q){q='';$('q').value=''}else sel[c.dataset.k].delete(c.dataset.v);changed()});
+$('pager').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;page=+b.dataset.page;changed('page')});
+$('list').addEventListener('click',e=>{const kb=e.target.closest('.keep');if(kb){toggleKeep(kb.dataset.id);return}
+ const o=e.target.closest('[data-idx]');if(o)openFilm(+o.dataset.idx)});
+$('dlgBody').addEventListener('click',e=>{const kb=e.target.closest('.keep');if(kb)toggleKeep(kb.dataset.id)});
+$('openFilters').onclick=()=>{$('sheetFacets').innerHTML=facetHTML();$('sheet').showModal()};$('sheetDone').onclick=()=>$('sheet').close();
+window.addEventListener('popstate',()=>{fromURL();render()});
+
+/* picks, only on devices that hold the key */
+function toggleKeep(id){kept=kept.includes(id)?kept.filter(x=>x!==id):[...kept,id];const on=kept.includes(id);
+ document.querySelectorAll('.keep[data-id]').forEach(b=>{if(b.dataset.id!==id)return;b.textContent=on?'Kept':'Keep';b.setAttribute('aria-pressed',String(on));b.closest('.film')?.classList.toggle('kept',on)});save()}
+async function save(){if(saving){again=true;return}saving=true;const st=$('status');st.textContent='Saving…';st.classList.remove('err');
  try{const r=await fetch('picks.php?p='+project,{method:'POST',headers:{'X-Key':key,'Content-Type':'application/json'},body:JSON.stringify({choice:kept,notes:$('notes').value})});
-  if(!r.ok)throw new Error(r.status===403?'Wrong key: not saved.':'Not saved.');$('status').textContent=`Saved: ${kept.length} kept for ${project}.`}
- catch(e){$('status').textContent=e.message.startsWith('Wrong')?e.message:'Not saved. Check the connection and try again.';$('status').classList.add('err')}
- saving=false;if(again){again=false;save()}}
-$('list').addEventListener('click',e=>{const b=e.target.closest('.keep');if(!b)return;const id=b.dataset.id;
- kept=kept.includes(id)?kept.filter(x=>x!==id):[...kept,id];const on=kept.includes(id);b.closest('.film').classList.toggle('kept',on);
- b.textContent=on?'Kept':'Keep';b.setAttribute('aria-pressed',String(on));save()});
-$('notes').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(save,800)});
-async function openProject(p){project=p;const d=await (await fetch('picks.php?p='+p,{cache:'no-store'})).json();kept=d.choice||[];$('notes').value=d.notes||'';
- $('status').textContent=`${kept.length} kept for ${p}.`;render()}
-async function projects(sel){const d=await (await fetch('picks.php',{cache:'no-store'})).json();const ps=[...new Set(['album01',...(d.projects||[]),sel])].sort();
- $('proj').innerHTML=ps.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('')}
+  if(r.status===403)throw new Error('This device has the wrong key, so picks are not saved.');if(!r.ok)throw new Error('Not saved. Check the connection and try again.');
+  st.textContent=kept.length+' kept'}catch(e){st.textContent=e.message;st.classList.add('err')}saving=false;if(again){again=false;save()}}
+$('notes').addEventListener('input',()=>{clearTimeout(ntimer);ntimer=setTimeout(save,800)});
+async function openProject(p){project=p;try{const d=await (await fetch('picks.php?p='+p,{cache:'no-store'})).json();kept=d.choice||[];$('notes').value=d.notes||'';$('status').textContent=kept.length+' kept'}
+ catch(e){$('status').textContent='Could not load picks.';$('status').classList.add('err')}render()}
+async function projects(selP){let ps=['album01'];try{ps=ps.concat((await (await fetch('picks.php',{cache:'no-store'})).json()).projects||[])}catch(e){}
+ ps=[...new Set([...ps,selP])].sort();$('proj').innerHTML=ps.map(x=>`<option${x===selP?' selected':''}>${esc(x)}</option>`).join('')}
 $('proj').addEventListener('change',e=>openProject(e.target.value));
 $('newproj').addEventListener('change',async e=>{const v=e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,40);if(!v)return;e.target.value='';await projects(v);openProject(v)});
-(async()=>{films=await (await fetch('films.json')).json();
- chips($('decades'),[...new Set(films.map(f=>decade(f.y)))].sort(),F.dec);
- chips($('whys'),['Before 1931','Lapsed copyright','US government'],F.why);
- if(key){$('mine').hidden=false;$('keptOnly').hidden=false;try{await projects('album01');await openProject('album01')}catch(e){$('status').textContent='Could not load picks.';render()}}
- else render()})();
+
+/* start */
+fromURL();
+fetch('catalogue.json').then(r=>r.json()).then(async d=>{all=d;if(key){$('picks').hidden=false;await projects('album01');await openProject('album01')}else render()})
+ .catch(()=>{$('count').textContent='The catalogue did not load. Reload the page to try again.'});
 }
 </script>
 </body>

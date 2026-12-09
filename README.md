@@ -28,12 +28,14 @@ Uploads sometimes add modern title cards, logos or a new score. Those are not pu
 tools/footage_library.py LIB wikidata       # films Wikidata marks public domain, with an archive.org copy
 tools/footage_library.py LIB wikipedia      # Wikipedia's list of lapsed US films
 tools/footage_library.py LIB fedflix        # US government films
-ONLY=nongov tools/footage_library.py LIB strips   # 24-frame sheets (ONLY=<word> for a topic)
-tools/build_site.py LIB                     # dist/reel-commons/: the page, films.json, gov.json, s/*.webp
+ONLY=nongov tools/footage_library.py LIB strips   # 24-frame sheets for the non-government films
+tools/build_site.py LIB                     # dist/reel-commons/: the page, catalogue.json, s/*.webp
 ```
 
-`LIB` is the data folder (`~/footage-library`: `library.json` and `strips/`). Sheets come from archive.org's own
-frame thumbnails, or from a small preview file for short films; nothing is downloaded beyond that. Requests to
+`LIB` is the data folder (`~/footage-library`: `library.json` and `strips/`). Sheets for the films made before 1931 and the
+lapsed ones come from archive.org's own frame thumbnails, or from a small preview file for short films, and are
+hosted with the page. The government films have no hosted sheets: the page loads their frames straight from
+archive.org when they scroll into view. Requests to
 archive.org name this tool, run four at a time and wait when asked to.
 
 Picks are saved per project by `site/picks.php`. Anyone can read them; saving needs the private key, whose hash is
